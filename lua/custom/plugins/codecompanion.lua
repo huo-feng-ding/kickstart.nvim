@@ -25,6 +25,19 @@ vim.pack.add {
 -- 1. 加载依赖配置 (render-markdown)
 require("render-markdown").setup({
     ft = { "markdown", "codecompanion" },
+    -- 保留 Markdown 转义符，避免 `\.` 在视图模式的非光标行被显示成 `.`。
+    patterns = {
+        markdown_inline = {
+            disable = true,
+            directives = { { id = 6, name = "conceal" } },
+        },
+    },
+    on = {
+        attach = function()
+            -- markdown_inline 是注入语言，需要在渲染器附加后单独应用上述规则。
+            require("render-markdown.core.ts").disable("markdown_inline")
+        end,
+    },
 })
 
 require("codecompanion").setup({
