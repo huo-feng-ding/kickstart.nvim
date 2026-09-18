@@ -75,6 +75,24 @@ vim.keymap.set('c', '<A-S-v>', '<C-R>+', { noremap = true })
 vim.keymap.set('x', '<RightMouse>', '"+y', { silent = true })
 -- vim.keymap.set('n', '<RightMouse>', ':silent! normal! "+yiw<CR>', { silent = true })
 
+-- bufferline 切换标签页后会残留一次顶部点击状态，直接处理拖动可避免跳回旧标签页。
+local function select_text_with_left_drag()
+  local pos = vim.fn.getmousepos()
+  if pos.winid == 0 or pos.line == 0 then return end
+
+  if vim.api.nvim_get_current_win() ~= pos.winid then vim.api.nvim_set_current_win(pos.winid) end
+  if vim.api.nvim_get_mode().mode:match '^i' then vim.cmd.stopinsert() end
+
+  local mode = vim.api.nvim_get_mode().mode
+  if not mode:match '^[vV\22sS\19]' then vim.cmd.normal { 'v', bang = true } end
+
+  local line = vim.api.nvim_buf_get_lines(0, pos.line - 1, pos.line, false)[1] or ''
+  local column = math.min(math.max(pos.column - 1, 0), #line)
+  vim.api.nvim_win_set_cursor(pos.winid, { pos.line, column })
+end
+
+vim.keymap.set({ 'n', 'x', 's', 'i' }, '<LeftDrag>', select_text_with_left_drag, { desc = 'Select text with mouse drag' })
+
 -- Ctrl+s 进行保存操作
 -- vim.keymap.set('n', '<C-s>', ':w<CR>', { noremap = true })
 -- vim.keymap.set('v', '<C-s>', '<Esc>:w<CR>', { noremap = true })
