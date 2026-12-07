@@ -19,6 +19,10 @@ require('minuet').setup {
 	request_timeout = 15,
 	throttle = 1000, -- 两次请求的最小间隔（毫秒）
 	debounce = 400, -- 停止输入后再发起请求的等待时间（毫秒）
+	-- 光标前后参与补全的上下文上限。注意 minuet 的单位是“字符”（默认 16000，
+	-- 约等于 4000 token），这里给到 1M 字符，对齐 deepseek-v4.1 的 1M 上下文。
+	context_window = 1000000,
+	context_ratio = 0.75,
 	provider_options = {
 		openai_compatible = {
 			-- 这里传环境变量名，不要传具体的 key 值
@@ -30,7 +34,9 @@ require('minuet').setup {
 			stream = false,
 			optional = {
 				max_tokens = 128,
-				top_p = 0.9,
+				-- OpenAI 兼容采样参数（字段名是 top_p，即 topP）
+				temperature = 1.0,
+				top_p = 1.0,
 				-- deepseek-v4.1 默认会输出 reasoning_content，补全场景会明显变慢；
 				-- 实测该 qoder 端点支持 reasoning_effort=none 关闭思考（也可用
 				-- thinking={type='disabled'}）。

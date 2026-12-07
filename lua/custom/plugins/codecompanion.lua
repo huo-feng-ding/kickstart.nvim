@@ -110,9 +110,50 @@ require("codecompanion").setup({
 							-- http://wg.cxcommon.com/qoder-0/v1/models，并报
 							-- "Could not parse the response from ..."。
 							-- 需要更多模型时，把模型 id 继续加到这个列表即可。
+							-- meta.context_window 决定 CodeCompanion 的上下文管理/压缩阈值，
+							-- 这里按 deepseek-v4.1 的 1M 上下文设置。
 							choices = {
-								"deepseek-v4.1-flash-1017",
+								["deepseek-v4.1-flash-1017"] = {
+									formatted_name = "DeepSeek V4.1 Flash",
+									meta = { context_window = 1000000 },
+								},
 							},
+						},
+						-- openai_compatible 的 schema 默认只有 model，采样参数必须显式声明
+						-- 才会进入请求体（字段名 top_p，即 topP）。
+						temperature = {
+							order = 2,
+							mapping = "parameters",
+							type = "number",
+							optional = true,
+							default = 1.0,
+							desc = "采样温度，取值 0~2。",
+							validate = function(n)
+								return n >= 0 and n <= 2, "Must be between 0 and 2"
+							end,
+						},
+						-- 单次回复的最大输出 token 数，即请求体里的 max_tokens。
+						max_tokens = {
+							order = 4,
+							mapping = "parameters",
+							type = "integer",
+							optional = true,
+							default = 262144,
+							desc = "单次回复允许生成的最大 token 数。",
+							validate = function(n)
+								return n > 0, "Must be greater than 0"
+							end,
+						},
+						top_p = {
+							order = 3,
+							mapping = "parameters",
+							type = "number",
+							optional = true,
+							default = 1.0,
+							desc = "核采样阈值，取值 0~1。",
+							validate = function(n)
+								return n >= 0 and n <= 1, "Must be between 0 and 1"
+							end,
 						},
 					},
 				})
