@@ -903,7 +903,6 @@ do
   -- require('luasnip.loaders.from_vscode').lazy_load()
 
   -- [[ Autocomplete Engine ]]
-  vim.pack.add { { src = gh 'fang2hou/blink-copilot.git' } }
   vim.pack.add { { src = gh 'saghen/blink.cmp', version = vim.version.range '1.*' } }
   require('blink.cmp').setup {
     cmdline = {
@@ -968,9 +967,10 @@ do
       -- 'mono' (default) for 'Nerd Font Mono' or 'normal' for 'Nerd Font'
       -- Adjusts spacing to ensure icons are aligned
       nerd_font_variant = 'mono',
-      -- 🌟 新增：为补全菜单中的 Copilot 选项添加一个好看的机器人图标
+      -- 🌟 为补全菜单中的 Minuet（qoder 模型）选项添加一个机器人图标
+      -- kind 名称来自 minuet 配置里的 provider_options.openai_compatible.name
       kind_icons = {
-        Copilot = ' ',
+        Qorder = ' ',
       },
     },
 
@@ -978,22 +978,26 @@ do
       -- By default, you may press `<c-space>` to show the documentation.
       -- Optionally, set `auto_show = true` to show the documentation after a delay.
       documentation = { auto_show = false, auto_show_delay_ms = 500 },
+      -- minuet 官方建议：进入插入模式时不要预取，避免多余的 LLM 请求
+      trigger = { prefetch_on_insert = false },
     },
 
     sources = {
-      default = { 'lsp', 'path', 'snippets', 'copilot' },
+      default = { 'lsp', 'path', 'snippets', 'minuet' },
       -- CodeCompanion：在聊天窗口内启用 / 斜杠命令和 @ 变量补全
       per_filetype = {
-        -- 优化 CodeCompanion：不仅启用 'codecompanion'，还继承默认的 lsp/path/copilot 提示
+        -- 优化 CodeCompanion：不仅启用 'codecompanion'，还继承默认的 lsp/path/minuet 提示
         codecompanion = { 'codecompanion', inherit_defaults = true },
       },
-      -- 声明 copilot 补全源的具体提供者（Provider）
+      -- 声明 minuet 补全源的具体提供者（Provider）
       providers = {
-        copilot = {
-          name = 'copilot',
-          module = 'blink-copilot',
-          score_offset = 100, -- 让 Copilot 的补全建议在列表中稍微靠前
+        minuet = {
+          name = 'minuet',
+          module = 'minuet.blink',
           async = true,
+          -- 与 minuet 配置里的 request_timeout（15 秒）保持一致
+          timeout_ms = 15000,
+          score_offset = 50, -- 让 AI 补全建议在列表中稍微靠前
         },
       },
     },

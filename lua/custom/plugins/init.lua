@@ -14,7 +14,7 @@
 --   tabby.lua             - 标签页美化
 --   yazi.lua              - 文件管理器
 --   noice.lua             - 命令行美化
---   copilot.lua           - AI 代码补全
+--   minuet.lua            - AI 代码补全（minuet-ai，qoder 模型）
 --   codecompanion.lua     - AI 编程助手
 
 -- Iterate over all Lua files in the plugins directory and load them

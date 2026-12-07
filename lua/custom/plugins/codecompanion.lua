@@ -92,6 +92,31 @@ require("codecompanion").setup({
 					},
 				})
 			end,
+			qorder = function()
+				local api_key2 = os.getenv("QORDER_API_KEY")
+				return require("codecompanion.adapters").extend("openai_compatible", {
+					name = "qorder",
+					env = {
+						url = "http://wg.cxcommon.com/qoder-0",
+						api_key = api_key2,
+					},
+					-- 覆盖参数
+					schema = {
+						model = {
+							default = "deepseek-v4.1-flash-1017",
+							-- 该端点不支持 GET /v1/models（无法动态查询模型列表），
+							-- 必须用静态列表覆盖 openai_compatible 的 choices。
+							-- 否则 CodeCompanion 在渲染/校验聊天设置时会请求
+							-- http://wg.cxcommon.com/qoder-0/v1/models，并报
+							-- "Could not parse the response from ..."。
+							-- 需要更多模型时，把模型 id 继续加到这个列表即可。
+							choices = {
+								"deepseek-v4.1-flash-1017",
+							},
+						},
+					},
+				})
+			end,
 		},
 		acp = {
 			-- 使用 Gemini_cli
@@ -120,7 +145,7 @@ require("codecompanion").setup({
 		chat = {
 			-- adapter = 'copilot',
 			-- adapter = 'zhipuai',
-			adapter = "aliyun",
+			adapter = "qorder",
 			mode = "edit",
 
 			-- 聊天窗口的键位映射（窗口内生效）
@@ -145,12 +170,12 @@ require("codecompanion").setup({
 		inline = {
 			-- adapter = 'copilot',
 			-- adapter = 'zhipuai',
-			adapter = "aliyun",
+			adapter = "qorder",
 		},
 		agent = {
 			-- adapter = 'copilot',
 			-- adapter = 'zhipuai',
-			adapter = "aliyun",
+			adapter = "qorder",
 		},
 	},
 
