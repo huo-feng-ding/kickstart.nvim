@@ -24,7 +24,9 @@ vim.pack.add {
 
 -- 1. 加载依赖配置 (render-markdown)
 require("render-markdown").setup({
-    ft = { "markdown", "codecompanion" },
+    -- 让聊天窗口（codecompanion）里的 Markdown 也按渲染模式显示。
+    -- 注意这里必须是 file_types；lazy.nvim 示例里的 ft 是插件懒加载用的键，不是本插件的配置项。
+    file_types = { "markdown", "codecompanion", "codecompanion_chat_input" },
     -- 保留 Markdown 转义符，避免 `\.` 在视图模式的非光标行被显示成 `.`。
     patterns = {
         markdown_inline = {
@@ -94,6 +96,7 @@ require("codecompanion").setup({
 			end,
 			qorder = function()
 				local api_key2 = os.getenv("QORDER_API_KEY")
+				local openai_compatible = require("codecompanion.adapters.http.openai_compatible")
 				return require("codecompanion.adapters").extend("openai_compatible", {
 					name = "qorder",
 					env = {
@@ -155,6 +158,40 @@ require("codecompanion").setup({
 								return n >= 0 and n <= 1, "Must be between 0 and 1"
 							end,
 						},
+					},
+					-- openai_compatible 基类用的是「扁平」handlers（setup/chat_output/...）。
+					-- 这里保持扁平写法，不要混入 lifecycle/request/response 分组：
+					-- 一旦出现分组，uses_new_handlers() 会变为 true，基类的扁平 handlers 将全部失效。
+					handlers = {
+						-- 把 SSE delta 里的 reasoning_content 映射成 CodeCompanion 的
+						-- reasoning 消息；配合 display.chat.show_reasoning 即可在聊天窗口
+						-- 实时回显思维链（DeepSeek 的格式是 delta.reasoning_content）。
+						parse_message_meta = function(self, data)
+							local reasoning_content = data.extra and data.extra.reasoning_content
+							if reasoning_content then
+								data.output.reasoning = { content = reasoning_content }
+								-- 纯思考分片没有正文，置空以免产生多余的空消息
+								if data.output.content == "" then
+									data.output.content = nil
+								end
+							end
+							return data
+						end,
+
+						-- 下一轮请求把历史 assistant 消息的 reasoning 转成 DeepSeek 的
+						-- reasoning_content 字段；openai_legacy 默认会原样保留
+						-- `reasoning = {...}`，该端点并不认识这个字段。
+						form_messages = function(self, messages)
+							local body = openai_compatible.handlers.form_messages(self, messages)
+							for _, message in ipairs(body.messages or {}) do
+								if message.reasoning then
+									local reasoning = message.reasoning
+									message.reasoning_content = type(reasoning) == "table" and reasoning.content or reasoning
+									message.reasoning = nil
+								end
+							end
+							return body
+						end,
 					},
 				})
 			end,
@@ -255,6 +292,19 @@ require("codecompanion").setup({
 			},
 			-- 显示代码引用（把文件/代码加入上下文时显示）
 			show_references = true,
+			-- 会话过程中回显模型的思维链（reasoning_content）
+			show_reasoning = true,
+			-- 思维链是否折叠显示；false 表示直接展开、边生成边可读。
+			-- 折叠用的是普通 Vim 折叠，展开/收起直接用 Vim 原生键：
+			--   zo / zc  展开 / 收起光标下的 Reasoning 折叠
+			--   za       切换光标下的折叠（开着就收、收着就开）
+			--   zR / zM  展开 / 收起全部折叠
+			-- 用 <C-j> / <C-k> 跳到已折叠的 Reasoning 标题时只会看到折叠行，
+			-- 按 zo（或 za）即可展开。
+			-- 另外聊天 buffer 里 CodeCompanion 内置了 gf：折叠所有代码块。
+			fold_reasoning = false,
+			-- 每次回复后显示 token 统计
+			show_token_count = true,
 			-- 显示标题
 			show_header_separator = false,
 		},
@@ -286,25 +336,43 @@ map("v", "<leader>as", "<cmd>CodeCompanionChat Add<CR>", { desc = "AI: Add to Ch
 -- 内联编辑：直接在光标位置让 AI 修改代码
 map({ "n", "v" }, "<leader>ae", "<cmd>CodeCompanion<CR>", { desc = "AI: Inline Edit" })
 
--- ── fidget.nvim 状态提示（已安装 fidget，自动生效）────────────────
-local ok_fidget, fidget = pcall(require, "fidget")
-if ok_fidget then
-	local spinner_handle = nil
-	vim.api.nvim_create_autocmd("User", {
-		pattern = "CodeCompanionRequest*",
-		group = vim.api.nvim_create_augroup("codecompanion_fidget", { clear = true }),
-		callback = function(event)
-			if event.match == "CodeCompanionRequestStarted" then
-				spinner_handle = fidget.notify("AI thinking...", vim.log.levels.INFO, {
-					annote = "CodeCompanion",
-					ttl = 60,
-				})
-			elseif event.match == "CodeCompanionRequestFinished" then
-				if spinner_handle then
-					fidget.notify(nil, nil, { handle = spinner_handle })
-					spinner_handle = nil
+-- 聊天缓冲区里用 <C-j> / <C-k> 在 Reasoning / Response 小节之间跳转。
+-- 不用 ]] / [[：它们和 Vim 的 [] / ][ 等前缀 motion 冲突，容易误触，
+-- 而且需要连续按键、还会被 which-key 拦截。
+-- CodeCompanion 内置的 ]] / [[（上/下一条消息）这里不覆盖，保持原样。
+-- 跳到已折叠的 Reasoning 标题时只会停在折叠行，按 zo / za 展开（见上方 fold_reasoning 注释）。
+vim.api.nvim_create_autocmd("User", {
+	pattern = "CodeCompanionChatCreated",
+	callback = function(args)
+		local bufnr = args.data.bufnr
+		local heading = [[\v^\s*###\s+(Reasoning|Response)\s*$]]
+		local function at_heading()
+			return vim.fn.match(vim.fn.getline("."), heading) >= 0
+		end
+		local function jump(back)
+			return function()
+				for _ = 1, vim.v.count1 do
+					-- 光标已经在标题行时先挪一行，否则会停在原地
+					if at_heading() then
+						vim.cmd(back and "normal! k" or "normal! j")
+					end
+					if vim.fn.search(heading, back and "bW" or "W") == 0 then
+						return
+					end
 				end
+				pcall(vim.cmd, "normal! zz")
 			end
-		end,
-	})
-end
+		end
+		map("n", "<C-j>", jump(false), {
+			buffer = bufnr,
+			silent = true,
+			desc = "AI: 下一个 Reasoning / Response",
+		})
+		map("n", "<C-k>", jump(true), {
+			buffer = bufnr,
+			silent = true,
+			desc = "AI: 上一个 Reasoning / Response",
+		})
+	end,
+})
+
