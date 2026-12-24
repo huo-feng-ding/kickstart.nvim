@@ -1,6 +1,6 @@
 -- CodeCompanion.nvim - AI 编程助手
 -- 文档: https://codecompanion.olimorris.dev
--- 使用 GitHub Copilot 作为 AI 后端（复用已有的 copilot.lua 认证）
+-- 当前默认使用 qorder 的 OpenAI 兼容接口（模型 deepseek-v4.1-flash-1017）
 --
 -- 快捷键速查：
 --   <leader>ai  打开/关闭聊天窗口 (toggle)
@@ -9,11 +9,13 @@
 --   <leader>as  把选中代码加入聊天（visual 模式）
 --   <leader>ae  内联编辑（inline，在当前光标位置直接修改代码）
 --
--- 聊天窗口内快捷键（内置）：
---   <CR> 或 <C-s>   发送消息
+-- 聊天窗口内快捷键（buffer-local；其中 Q/<C-w> 也由本文件配置）：
+--   <CR> 或 <C-s>   发送消息（普通模式；插入模式用 <C-s>）
+--   Q 或 <C-w>      关闭聊天窗口
 --   q               取消当前请求
 --   gx              清空聊天记录
 --   ga              切换 adapter/模型
+--   <C-j> / <C-k>   跳到下一个/上一个 Reasoning / Response 标题（本文件下方自定义）
 
 vim.pack.add { 
 	'https://github.com/olimorris/codecompanion.nvim',
@@ -44,7 +46,7 @@ require("render-markdown").setup({
 
 require("codecompanion").setup({
 	-- ── Adapter 配置 ──────────────────────────────────────────────────
-	-- 使用 GitHub Copilot，不需要额外的 API Key（复用 copilot.lua 的认证）
+	-- 当前默认使用 qorder（OpenAI 兼容接口，QORDER_API_KEY），不依赖 Copilot；下面的 copilot adapter 仅保留备用
 	adapters = {
 		http = {
 			copilot = function()
@@ -375,4 +377,3 @@ vim.api.nvim_create_autocmd("User", {
 		})
 	end,
 })
-

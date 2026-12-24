@@ -4,14 +4,14 @@
 -- See the kickstart.nvim README for more information
 
 -- 自定义插件配置入口
--- 会自动加载此目录下所有 plugins_*.lua 文件
+-- 会自动加载此目录下除 init.lua 外的所有 *.lua 文件
 -- 每个插件独立管理，方便维护
 --
 -- 插件列表：
 --   easymotion.lua        - 快速跳转
 --   replace_with_register.lua - 寄存器替换
 --   highlightedyank.lua   - 复制高亮
---   tabby.lua             - 标签页美化
+--   bufferline.lua        - 标签页美化
 --   yazi.lua              - 文件管理器
 --   noice.lua             - 命令行美化
 --   minuet.lua            - AI 代码补全（minuet-ai，qoder 模型）

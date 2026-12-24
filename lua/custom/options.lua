@@ -41,7 +41,7 @@ vim.opt.mouse = 'a'
 vim.opt.keymodel = 'startsel'
 -- 设定默认解码
 vim.opt.fileencoding = 'utf-8'
-vim.opt.fileencodings = { 'utf-8', 'gb18030', 'gbk', 'gb2312', 'cp936', 'usc-bom', 'euc-jp' }
+vim.opt.fileencodings = { 'utf-8', 'gb18030', 'gbk', 'gb2312', 'cp936', 'ucs-bom', 'euc-jp' }
 -- Windows 下 gvim 的 backspace 不起作用配置
 vim.opt.backspace = { 'indent', 'eol', 'start' }
 -- 总是显示标签页
@@ -51,7 +51,7 @@ vim.opt.showtabline = 2
 
 --" 切换到已经打开的缓冲区
 vim.opt.switchbuf = 'useopen'
--- 启用系统剪贴板（支持跨应用复制粘贴）
+-- 系统剪贴板自动同步暂未启用（如需 unnamedplus 自动同步再取消下行注释；当前靠映射显式使用 + 寄存器）
 -- vim.opt.clipboard = 'unnamedplus'
 -- tab diffs 命令垂直分割窗口显示
 vim.opt.diffopt:append 'vertical'
@@ -156,19 +156,8 @@ if vim.g.neovide then
     callback = set_ime,
   })
 
-  -- 1. 修复插入模式下的粘贴
-  -- <C-R>+ 表示从系统剪贴板 (+) 寄存器插入内容
-  vim.keymap.set('i', '<S-Insert>', '<C-R>+', { noremap = true, silent = true })
-
-  -- 2. 修复命令行模式下的粘贴 (解决你之前配置的 / 和 ? 搜索时的粘贴)
-  -- 在命令行中 <C-R>+ 同样有效, 在命令行粘贴文字后命令行没有变化，输入一个字符才会将粘贴的内容显示出来，这个<C-L>(快捷键的作用是 Redraw（重绘))映射可以让粘贴后立即显示
-  -- vim.keymap.set('c', '<S-Insert>', '<C-R>+<C-L>', { noremap = true, silent = true })
-  -- 避免在命令行模式中使用 silent = true 的复杂映射
-  vim.keymap.set('c', '<S-Insert>', '<C-R>+', { noremap = true })
-
-  -- 3. [可选] 针对 Neovide 的特殊优化
-  -- 有时输入法会上屏带括号的 <S-Insert>，如果上面的不起效，可以尝试这个：
-  -- vim.keymap.set('i', '<S-Insert>', '<Esc>"+pi', { noremap = true })
+  -- 插入模式和命令行模式的 <S-Insert> 系统剪贴板粘贴已统一在 custom/keymaps.lua 中全局配置，
+  -- 不再放在这里只在 Neovide 下生效。
 
   -- 设为空字符串可关闭所有光标粒子特效 torpedo railgun pixiedust 等
   -- 1. 核心模式：电磁炮/导轨炮模式

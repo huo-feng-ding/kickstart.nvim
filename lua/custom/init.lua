@@ -7,4 +7,4 @@ require 'custom.options'
 require 'custom.keymaps'
 
 -- Load plugins configuration
--- require 'custom.plugins'
+-- 插件由根目录 init.lua 末尾的 require 'custom.plugins' 加载

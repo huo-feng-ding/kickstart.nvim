@@ -1,6 +1,6 @@
 -- vim-easymotion - 快速跳转插件
 -- 快捷键：
---   <Leader><Leader>  easymotion 前缀
+--   <Leader>          easymotion 前缀（单个 Leader；<Leader><Leader> 被 Telescope buffers 占用）
 --   <Leader>J         跳转到行尾（向下）
 --   <Leader>K         跳转到行尾（向上）
 
@@ -66,4 +66,3 @@ local map = vim.keymap.set
 map({ "n", "v" }, "<Leader>", "<Plug>(easymotion-prefix)", { desc = "EasyMotion Prefix" })
 map({ "n", "v" }, "<Leader>J", "<Plug>(easymotion-eol-j)", { desc = "EasyMotion EOL Down" })
 map({ "n", "v" }, "<Leader>K", "<Plug>(easymotion-eol-k)", { desc = "EasyMotion EOL Up" })
-

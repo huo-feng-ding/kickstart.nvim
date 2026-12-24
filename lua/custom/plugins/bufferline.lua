@@ -1,9 +1,10 @@
--- -- bufferline.nvim - 标签页美化 (最佳方案)
--- -- 快捷键：
--- --   <A-t>      新建标签页
--- --   <A-w>      智能关闭标签页
--- --   <A-1~9>    切换到第 1~9 个标签页
--- --   <A-h/l>    左右平移滚动视图 (解决溢出显示不全的问题)
+-- bufferline.nvim - 标签页美化
+-- 快捷键：
+--   <A-t>      新建标签页（普通/插入模式）
+--   <A-w>      智能关闭标签页（普通/插入模式）
+--   <A-u>/<A-i> 标签页循环上一个/下一个（普通模式）
+--   <A-S-u>/<A-S-i> 标签页向左/向右移动（普通模式）
+--   <A-1~9>    切换到第 1~9 个标签页（普通/插入模式）
 
 vim.pack.add { 'https://github.com/nvim-tree/nvim-web-devicons' }
 vim.pack.add { 'https://github.com/akinsho/bufferline.nvim' }
@@ -52,7 +53,7 @@ local map = vim.keymap.set
 map({ 'n', 'i' }, '<A-t>', '<Cmd>tabnew<CR>')
 map({ 'n', 'i' }, '<A-w>', '<Cmd>SmartTabClose<CR>')
 
--- 解决溢出显示不全的核心：左右滚动视图
+-- 标签页循环切换（不是横向滚动视图；本仓库未映射 A-h/l 滚动键）
 map('n', '<A-u>', '<Cmd>BufferLineCyclePrev<CR>')
 map('n', '<A-i>', '<Cmd>BufferLineCycleNext<CR>')
 
@@ -144,9 +145,9 @@ require('bufferline').setup {
       style = 'none', -- 当前激活标签的指示器样式
     },
 
-    -- Bufferline 最大的优势：原生支持横向滚动 (Scrollable)
-    -- 当标签页总数超过屏幕宽度时，它会自动隐藏边缘标签，
-    -- 你可以用快捷键 A-h/l 或者鼠标滚轮左右滑动。
+    -- Bufferline 支持标签页溢出，但本仓库没有映射 A-h/l 滚动快捷键；
+    -- 超出屏幕的标签可用 <A-u>/<A-i> 循环切换（见文件上方映射），
+    -- 鼠标滚轮左右滑动由 Bufferline 原生支持。
 
     diagnostics = 'nvim_lsp', -- 集成 LSP 状态（Java 开发利器）
     -- show_buffer_close_icons = true,

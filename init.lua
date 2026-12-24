@@ -209,7 +209,7 @@ do
     },
   }
 
-  vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
+  vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic location list' })
 
   -- Exit terminal mode in the builtin terminal with a shortcut that is a bit easier
   -- for people to discover. Otherwise, you normally need to press <C-\><C-n>, which
@@ -226,7 +226,7 @@ do
   -- vim.keymap.set('n', '<down>', '<cmd>echo "Use j to move!!"<CR>')
 
   -- Keybinds to make split navigation easier.
-  --  Use CTRL+<hjkl> to switch between windows
+  --  Use CTRL+<hjkl> to switch between windows (NOTE: <C-h> 被 custom/keymaps.lua 覆盖为取消搜索高亮，切左窗用 <A-h> 或 <C-w>h)
   --
   --  See `:help wincmd` for a list of all window commands
   vim.keymap.set('n', '<C-h>', '<C-w><C-h>', { desc = 'Move focus to the left window' })
@@ -415,7 +415,7 @@ do
       { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },
       { '<leader>t', group = '[T]oggle' },
       { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } }, -- Enable gitsigns recommended keymaps first
-      { 'gr', group = 'LSP Actions', mode = { 'n' } },
+      { 'gr', group = '[G]oto / [R]eplace', mode = { 'n' } },
     },
   }
 
@@ -603,16 +603,16 @@ do
       local buf = event.buf
 
       -- Find references for the word under your cursor.
-      -- vim.keymap.set('n', 'grr', builtin.lsp_references, { buffer = buf, desc = '[G]oto [R]eferences' })
+      vim.keymap.set('n', 'grr', builtin.lsp_references, { buffer = buf, desc = '[G]oto [R]eferences' })
 
       -- Jump to the implementation of the word under your cursor.
       -- Useful when your language has ways of declaring types without an actual implementation.
-      -- vim.keymap.set('n', 'gri', builtin.lsp_implementations, { buffer = buf, desc = '[G]oto [I]mplementation' })
+      vim.keymap.set('n', 'gri', builtin.lsp_implementations, { buffer = buf, desc = '[G]oto [I]mplementation' })
 
       -- Jump to the definition of the word under your cursor.
       -- This is where a variable was first declared, or where a function is defined, etc.
       -- To jump back, press <C-t>.
-      -- vim.keymap.set('n', 'grd', builtin.lsp_definitions, { buffer = buf, desc = '[G]oto [D]efinition' })
+      vim.keymap.set('n', 'grd', builtin.lsp_definitions, { buffer = buf, desc = '[G]oto [D]efinition' })
 
       -- Fuzzy find all the symbols in your current document.
       -- Symbols are things like variables, functions, types, etc.
@@ -778,36 +778,37 @@ do
     stylua = {}, -- Used to format Lua code
 
     -- Special Lua Config, as recommended by neovim help docs
-    lua_ls = {
-      on_init = function(client)
-        client.server_capabilities.documentFormattingProvider = false -- Disable formatting (formatting is done by stylua)
-
-        if client.workspace_folders then
-          local path = client.workspace_folders[1].name
-          if path ~= vim.fn.stdpath 'config' and (vim.uv.fs_stat(path .. '/.luarc.json') or vim.uv.fs_stat(path .. '/.luarc.jsonc')) then return end
-        end
-
-        local current_settings = client.config.settings --[[@as lspconfig.settings.lua_ls]]
-        client.config.settings.Lua = vim.tbl_deep_extend('force', current_settings.Lua, {
-          runtime = {
-            version = 'LuaJIT',
-            path = { 'lua/?.lua', 'lua/?/init.lua' },
-          },
-          workspace = {
-            checkThirdParty = false,
-            -- NOTE: this is a lot slower and will cause issues when working on your own configuration.
-            --  See https://github.com/neovim/nvim-lspconfig/issues/3189
-            library = vim.api.nvim_get_runtime_file('', true),
-          },
-        })
-      end,
-      ---@type lspconfig.settings.lua_ls
-      settings = {
-        Lua = {
-          format = { enable = false }, -- Disable formatting (formatting is done by stylua)
-        },
-      },
-    },
+    -- 暂时停用：需要恢复时取消下面 lua_ls 配置的注释即可
+    -- lua_ls = {
+    --   on_init = function(client)
+    --     client.server_capabilities.documentFormattingProvider = false -- Disable formatting (formatting is done by stylua)
+    --
+    --     if client.workspace_folders then
+    --       local path = client.workspace_folders[1].name
+    --       if path ~= vim.fn.stdpath 'config' and (vim.uv.fs_stat(path .. '/.luarc.json') or vim.uv.fs_stat(path .. '/.luarc.jsonc')) then return end
+    --     end
+    --
+    --     local current_settings = client.config.settings --[[@as lspconfig.settings.lua_ls]]
+    --     client.config.settings.Lua = vim.tbl_deep_extend('force', current_settings.Lua, {
+    --       runtime = {
+    --         version = 'LuaJIT',
+    --         path = { 'lua/?.lua', 'lua/?/init.lua' },
+    --       },
+    --       workspace = {
+    --         checkThirdParty = false,
+    --         -- NOTE: this is a lot slower and will cause issues when working on your own configuration.
+    --         --  See https://github.com/neovim/nvim-lspconfig/issues/3189
+    --         library = vim.api.nvim_get_runtime_file('', true),
+    --       },
+    --     })
+    --   end,
+    --   ---@type lspconfig.settings.lua_ls
+    --   settings = {
+    --     Lua = {
+    --       format = { enable = false }, -- Disable formatting (formatting is done by stylua)
+    --     },
+    --   },
+    -- },
   }
 
   vim.pack.add {

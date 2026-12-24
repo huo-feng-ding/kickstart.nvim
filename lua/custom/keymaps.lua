@@ -11,6 +11,8 @@ vim.keymap.set('n', '`', "'", { noremap = true })
 vim.api.nvim_set_keymap('n', '<BS>', [[v:hlsearch ? "<Cmd>nohlsearch\<CR>" : "\<CR>"]], { expr = true, noremap = true })
 
 -- SecureCRT 连接的时候发送的 backspace 是 ctrl-h
+-- 注意：这个映射会覆盖 init.lua 中 <C-h> 切到左窗口的映射；
+-- 需要切左窗口时请用 <A-h> 或 <C-w>h。
 vim.keymap.set('n', '<C-h>', [[v:hlsearch ? ":nohlsearch\<CR>" : "\<CR>"]], { expr = true, noremap = true })
 
 -- 全选操作 普通模式和插入模式下均生效
@@ -29,14 +31,16 @@ vim.keymap.set({ 'n', 'i' }, '<C-a>', async_select_all_and_copy, { desc = '全�
 vim.keymap.set('v', '<C-x>', '"+x', { noremap = true })
 vim.keymap.set('v', '<S-Del>', '"+x', { noremap = true })
 vim.keymap.set('v', '<C-c>', '"+y', { noremap = true })
--- vim.keymap.set('v', '<C-Insert>', '"+y', { noremap = true })
--- vim.keymap.set('n', '<C-Insert>', '<Nop>', { noremap = true })
+vim.keymap.set('v', '<C-Insert>', '"+y', { noremap = true })
 -- 在 windows terminal 中配置了 ctrl+v 粘贴系统剪贴板的内容，这里的配置在这windows terminal平台下在行视图模式下粘贴有问题，可以使用 <leader>p 来粘贴
 vim.keymap.set('n', '<C-v>', '"+gP', { noremap = true })
 vim.keymap.set('v', '<C-v>', '"+gP', { noremap = true })
 vim.keymap.set('i', '<C-v>', '<C-r>+', { noremap = true })
 vim.keymap.set('c', '<C-v>', '<C-R>+', { noremap = true })
 vim.keymap.set('', '<S-Insert>', '"+gP', { noremap = true })
+-- 全局补齐插入模式和命令行模式的 <S-Insert>，不再只在 Neovide 下生效
+vim.keymap.set('i', '<S-Insert>', '<C-r>+', { noremap = true })
+vim.keymap.set('c', '<S-Insert>', '<C-R>+', { noremap = true })
 
 -- Alt+Shift+V 粘贴系统剪贴板 (参照 <C-v> 的映射), 借助autohotkey等工具将 Ctrl+V 转换成 Alt+Shift+V 发送给 Neovim，这样在 Windows Terminal 中也能正常使用 Ctrl+v 来粘贴系统剪贴板的内容。
 vim.keymap.set('n', '<A-S-v>', '"+gP', { noremap = true })
@@ -130,23 +134,23 @@ vim.keymap.set('n', '<leader>p', '"+p', { noremap = true })
 vim.keymap.set('n', '<leader>P', '"+P', { noremap = true })
 
 -- 复制文件名、路径等到系统剪贴板
--- <leader>fn: 复制当前文件名（不含路径）到剪贴板
+-- <leader>cf: 复制当前文件名（不含路径）到剪贴板
 --   示例：/path/to/file.txt -> file.txt
 vim.keymap.set('n', '<leader>cf', ':let @+ = expand("%:t") | echo "cb> " . @+<CR>', { noremap = true })
 
--- Map <leader>cf to copy the filename (without extension) to the system clipboard.
+-- <leader>cn: 复制当前文件名（不含路径和扩展名）到剪贴板
 --   示例：/path/to/file.txt -> file
 vim.keymap.set('n', '<leader>cn', ':let @+ = expand("%:t:r") | echo "cb> " . @+<CR>', { noremap = true })
 
--- <leader>fp: 复制当前文件的完整绝对路径到剪贴板
+-- <leader>cc: 复制当前文件的完整绝对路径到剪贴板
 --   示例：/path/to/file.txt -> /path/to/file.txt
 vim.keymap.set('n', '<Leader>cc', ':let @+ = expand("%:p") | echo "cb> " . @+<CR>', { noremap = true })
 
--- <leader>dp: 复制当前文件所在目录的完整路径到剪贴板
+-- <leader>cd: 复制当前文件所在目录的完整路径到剪贴板
 --   示例：/path/to/file.txt -> /path/to
 vim.keymap.set('n', '<Leader>cd', ':let @+ = expand("%:p:h") | echo "cb> " . @+<CR>', { noremap = true })
 
--- <leader>dd: 复制当前文件所在目录的名称到剪贴板（dir name Yield）
+-- <leader>cp: 复制当前文件所在目录的名称到剪贴板（parent dir name）
 --   示例：/path/to/file.txt -> to
 vim.keymap.set('n', '<Leader>cp', ':let @+ = expand("%:p:h:t") | echo "cb> " . @+<CR>', { noremap = true })
 
@@ -191,11 +195,17 @@ vim.keymap.set('i', '<C-CR>', '<C-O>O', { noremap = true })
 vim.keymap.set('i', '<NL>', '<C-O>O', { noremap = true })
 vim.keymap.set('i', '<S-CR>', '<C-O>o', { noremap = true, desc = '在当前行下方新建一行并保持插入模式' })
 
--- 新建标签快捷键
-vim.keymap.set('', '<C-t>', ':tabnew<CR>', { noremap = true })
+-- 新建标签快捷键（仅普通模式；插入/命令行/可视模式的 <C-t> 保留原生缩进行为）
+vim.keymap.set('n', '<C-t>', '<Cmd>tabnew<CR>', { noremap = true, desc = 'New tab' })
 
--- 关闭标签页快捷键
-vim.keymap.set('', '<C-w>', ':close<CR>', { noremap = true })
+-- 关闭当前窗口/标签页快捷键（仅普通模式；插入/命令行的 <C-w> 保留原生删词）
+vim.keymap.set('n', '<C-w>', '<Cmd>close<CR>', { noremap = true, desc = 'Close current window/tab' })
+
+-- <C-w> 被上面的关闭映射占用后会遮蔽原生 <C-w> 前缀，这里显式补回窗口切换
+vim.keymap.set('n', '<C-w>h', '<Cmd>wincmd h<CR>', { noremap = true, desc = 'Move focus to the left window' })
+vim.keymap.set('n', '<C-w>j', '<Cmd>wincmd j<CR>', { noremap = true, desc = 'Move focus to the lower window' })
+vim.keymap.set('n', '<C-w>k', '<Cmd>wincmd k<CR>', { noremap = true, desc = 'Move focus to the upper window' })
+vim.keymap.set('n', '<C-w>l', '<Cmd>wincmd l<CR>', { noremap = true, desc = 'Move focus to the right window' })
 
 -- -- 插入模式下粘贴
 -- vim.keymap.set('i', '<S-Insert>', '<C-R>+')
@@ -245,7 +255,7 @@ vim.api.nvim_set_keymap('n', '<A-l>', '<C-w>l', { noremap = true })
 -- vim.keymap.set('n', '<A-o>', '<C-w>>', { desc = 'Increase window width' })
 -- vim.keymap.set('n', '<A-y>', '<C-w><', { desc = 'Decrease window width' })
 vim.keymap.set('n', '<leader>r', function()
-  vim.notify('Resize mode: use h/j/k/l, Esc to quit', vim.log.levels.INFO)
+  vim.notify('Resize mode: h/l width -/+2, j/k height -/+2, Esc/q quit', vim.log.levels.INFO)
   while true do
     local ok, key = pcall(vim.fn.getchar)
     if not ok then break end
@@ -272,7 +282,10 @@ end, { desc = 'Enter window resize mode' })
 vim.api.nvim_set_keymap('i', '<C-BS>', '<C-w>', { noremap = true })
 vim.api.nvim_set_keymap('c', '<C-BS>', '<C-w>', { noremap = true })
 
--- vim-ReplaceWithRegister插件的gr命令和lsp插件有冲突; 2025-07-11在init.lua的lsp配置中已经将下边这两个快捷键注释掉了，所以下边的也不用去删除了。这里先保持注释以便日后知道有这么个问题。 In Neovim, there's an overlap with LSP-related commands, and if you want to use the plugin's gr{motion} with inner/outer text objects, you need to remove (and optionally remap) the gra and gri commands:
+-- ReplaceWithRegister 的 gr{motion} 与 LSP 默认的 gra/gri/grt 冲突：
+-- 删除这三个全局 LSP 映射，保留 gr+i / gr+a 等内部、外部文本对象给 ReplaceWithRegister。
+-- LSP 的“跳转到实现”改在 init.lua 的 LspAttach 中用 buffer-local 的 grI（大写 I）提供，
+-- “查找引用”用 grr；这样 <Leader>gr iw / gr aw 仍能正常工作。
 if vim.fn.maparg('gra', 'n') ~= '' then vim.keymap.del('n', 'gra') end
 if vim.fn.maparg('gri', 'n') ~= '' then vim.keymap.del('n', 'gri') end
 if vim.fn.maparg('grt', 'n') ~= '' then vim.keymap.del('n', 'grt') end
