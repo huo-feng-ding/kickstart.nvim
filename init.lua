@@ -410,6 +410,19 @@ do
     -- Delay between pressing a key and opening which-key (milliseconds)
     delay = 0,
     icons = { mappings = vim.g.have_nerd_font },
+    -- 自动触发器只用于普通模式和操作符等待模式。
+    -- 不要加上 x / s：which-key 在进入可视或选择模式后会立即等待下一个按键，
+    -- 第一次 <C-c> 会被它吞掉（只关闭提示），导致可视模式复制要按第二次才生效。
+    -- 可视/选择模式改为按需触发，按下 g、z、寄存器等前缀时才显示提示。
+    triggers = {
+      { '<auto>', mode = 'no' },
+      { '"', mode = 'v' },
+      { '[', mode = 'v' },
+      { ']', mode = 'v' },
+      { 'g', mode = 'v' },
+      { 'z', mode = 'v' },
+      { '<C-W>', mode = 'v' },
+    },
     -- Document existing key chains
     spec = {
       { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },

@@ -1,6 +1,6 @@
 # Neovim 快捷键配置文档
 
-> 最后核对：2026-12-24（Neovim 0.13.0，Kickstart + vim.pack）  
+> 最后核对：2026-12-28（Neovim 0.13.0，Kickstart + vim.pack）\
 > 配置根目录：`C:\Users\wangx\AppData\Local\nvim`
 >
 > “配置位置”一列均相对于 Neovim 配置根目录，格式为 `文件:行` 或 `文件:起-止行`。
@@ -157,24 +157,24 @@
 
 ## 文件搜索
 
-以下均为 Telescope 映射，定义在 `init.lua:586-659` 的搜索配置块内。
+以下均为 Telescope 映射，定义在 `init.lua:599-672` 的搜索配置块内。
 
 | 快捷键 | 模式 | 说明 | 配置位置 |
 |--------|------|------|----------|
-| `<leader>sh` | 普通 | 搜索帮助文档 | `init.lua:586` |
-| `<leader>sk` | 普通 | 搜索键位映射 | `init.lua:587` |
-| `<leader>sf` | 普通 | 查找文件 | `init.lua:588` |
-| `<leader>ss` | 普通 | 搜索 Telescope 内置功能 | `init.lua:589` |
-| `<leader>sw` | 普通/可视 | 搜索当前单词/选区 | `init.lua:590` |
-| `<leader>sg` | 普通 | 全局搜索（live grep） | `init.lua:591` |
-| `<leader>sd` | 普通 | 搜索诊断信息 | `init.lua:592` |
-| `<leader>sr` | 普通 | 恢复上次搜索 | `init.lua:593` |
-| `<leader>s.` | 普通 | 搜索最近文件（`.` 重复） | `init.lua:594` |
-| `<leader>sc` | 普通 | 搜索命令 | `init.lua:595` |
-| `<leader><leader>` | 普通 | 查找现有缓冲区 | `init.lua:596` |
-| `<leader>sn` | 普通 | 搜索 Neovim 配置文件（cwd 设为配置目录） | `init.lua:659` |
-| `<leader>/` | 普通 | 当前缓冲区模糊搜索 | `init.lua:636-642` |
-| `<leader>s/` | 普通 | 在已打开的文件中全局搜索 | `init.lua:646-656` |
+| `<leader>sh` | 普通 | 搜索帮助文档 | `init.lua:599` |
+| `<leader>sk` | 普通 | 搜索键位映射 | `init.lua:600` |
+| `<leader>sf` | 普通 | 查找文件 | `init.lua:601` |
+| `<leader>ss` | 普通 | 搜索 Telescope 内置功能 | `init.lua:602` |
+| `<leader>sw` | 普通/可视 | 搜索当前单词/选区 | `init.lua:603` |
+| `<leader>sg` | 普通 | 全局搜索（live grep） | `init.lua:604` |
+| `<leader>sd` | 普通 | 搜索诊断信息 | `init.lua:605` |
+| `<leader>sr` | 普通 | 恢复上次搜索 | `init.lua:606` |
+| `<leader>s.` | 普通 | 搜索最近文件（`.` 重复） | `init.lua:607` |
+| `<leader>sc` | 普通 | 搜索命令 | `init.lua:608` |
+| `<leader><leader>` | 普通 | 查找现有缓冲区 | `init.lua:609` |
+| `<leader>sn` | 普通 | 搜索 Neovim 配置文件（cwd 设为配置目录） | `init.lua:672` |
+| `<leader>/` | 普通 | 当前缓冲区模糊搜索 | `init.lua:649-655` |
+| `<leader>s/` | 普通 | 在已打开的文件中全局搜索 | `init.lua:659-669` |
 
 ### Telescope 内覆盖的按键
 
@@ -182,26 +182,26 @@
 |--------|------|------|----------|
 | `<CR>` | Telescope 输入/普通 | 选中项对应的 buffer 已在某个窗口/标签页打开则跳过去；否则在新标签页打开 | `lua/custom/plugins/bufferline.lua:89-120` |
 
-> Telescope 自身的 `<C-/>`（插入模式查看帮助）和 `?`（普通模式查看帮助）是插件默认键位，本仓库未改（`init.lua:545-551` 有说明）。
+> Telescope 自身的 `<C-/>`（插入模式查看帮助）和 `?`（普通模式查看帮助）是插件默认键位，本仓库未改（`init.lua:558-564` 有说明）。
 
 ---
 
 ## LSP 功能
 
-LSP 映射只在 LSP 附加到缓冲区时生效（`LspAttach`）。`gd`/`grr`/`grI`/`gO`/`gW` 在 `init.lua:600-633` 的 Telescope 回调里注册；`grn`/`grD`/`<leader>th` 在 `init.lua:701-763` 的 LSP 回调里注册。
+LSP 映射只在 LSP 附加到缓冲区时生效（`LspAttach`）。`gd`/`grr`/`grI`/`gO`/`gW` 在 `init.lua:613-646` 的 Telescope 回调里注册；`grn`/`grD`/`<leader>th` 在 `init.lua:714-776` 的 LSP 回调里注册。
 
 ### 跳转与符号
 
 | 快捷键 | 模式 | 说明 | 配置位置 |
 |--------|------|------|----------|
-| `gd` | 普通 | 跳转到定义（Telescope `lsp_definitions`）。补回的同名映射 | `init.lua:608` |
-| `grr` | 普通 | 查找引用（Telescope `lsp_references`）。仅在 LSP 缓冲区覆盖 ReplaceWithRegister 的 `grr` | `init.lua:612` |
-| `grI` | 普通 | 跳转到实现（Telescope `lsp_implementations`）。**大写 `I`**；小写 `gri` 被删除以保留 `gr` + `i` 文本对象 | `init.lua:618` |
-| `gO` | 普通 | 当前文件文档符号 | `init.lua:622` |
-| `gW` | 普通 | 工作区符号 | `init.lua:626` |
-| `grn` | 普通 | 重命名符号 | `init.lua:716`（`map` 辅助函数在 `init.lua:709-712`） |
-| `grD` | 普通 | 跳转到声明（不是定义） | `init.lua:724` |
-| `<leader>th` | 普通 | 切换 Inlay Hints（仅当 LSP 支持 `textDocument/inlayHint` 时注册） | `init.lua:759-761` |
+| `gd` | 普通 | 跳转到定义（Telescope `lsp_definitions`）。补回的同名映射 | `init.lua:621` |
+| `grr` | 普通 | 查找引用（Telescope `lsp_references`）。仅在 LSP 缓冲区覆盖 ReplaceWithRegister 的 `grr` | `init.lua:625` |
+| `grI` | 普通 | 跳转到实现（Telescope `lsp_implementations`）。**大写 `I`**；小写 `gri` 被删除以保留 `gr` + `i` 文本对象 | `init.lua:631` |
+| `gO` | 普通 | 当前文件文档符号 | `init.lua:635` |
+| `gW` | 普通 | 工作区符号 | `init.lua:639` |
+| `grn` | 普通 | 重命名符号 | `init.lua:729`（`map` 辅助函数在 `init.lua:722-725`） |
+| `grD` | 普通 | 跳转到声明（不是定义） | `init.lua:737` |
+| `<leader>th` | 普通 | 切换 Inlay Hints（仅当 LSP 支持 `textDocument/inlayHint` 时注册） | `init.lua:772-774` |
 
 > - 跳转后返回：用 `<C-o>`（跳转列表上一个位置）。`<C-t>` 已在 `lua/custom/keymaps.lua:199` 映射为新建标签页，不能用来返回。
 > - 普通模式的 `gra`（code action）、`gri`（implementation）、`grt`（type definition）在 `lua/custom/keymaps.lua:289-291` 被显式删除，避免和 ReplaceWithRegister 的 `gr{motion}` 抢前缀；所以 **普通模式 `gri` 不可用**，实现跳转用上面的 `grI`。可视模式的默认 `gra`（code action）未被删除，仍可用（Neovim 内置）。
@@ -254,7 +254,7 @@ LSP 映射只在 LSP 附加到缓冲区时生效（`LspAttach`）。`gd`/`grr`/`
 
 ### `/* ... */` 块注释
 
-对于支持 `/* ... */` 的语言，可以使用 `mini.surround` 为多行代码添加块注释（`mini.surround` 在 `init.lua:505` 启用）：
+对于支持 `/* ... */` 的语言，可以使用 `mini.surround` 为多行代码添加块注释（`mini.surround` 在 `init.lua:518` 启用）：
 
 1. 按 `V` 进入行选择模式并选中多行。
 2. 按 `sa?`，在左侧提示中输入 `/*` 并回车。
@@ -289,11 +289,11 @@ LSP 映射只在 LSP 附加到缓冲区时生效（`LspAttach`）。`gd`/`grr`/`
 
 | 快捷键 | 模式 | 说明 | 配置位置 |
 |--------|------|------|----------|
-| `<leader>f` | 普通/可视 | 调用 conform.nvim 异步格式化当前缓冲区 | `init.lua:886` |
+| `<leader>f` | 普通/可视 | 调用 conform.nvim 异步格式化当前缓冲区 | `init.lua:899` |
 
-> - conform 配置在 `init.lua:857-884`：`default_format_opts.lsp_format = 'fallback'`，因此配置了外部 formatter 时优先用外部，否则回退到 LSP 格式化。
-> - Lua 使用 stylua（`init.lua:781` 的 `stylua = {}`）；`lua_ls` 的格式化能力在 `init.lua:786` 被禁用，避免重复格式化。
-> - `enabled_filetypes` 目前为空（`init.lua:862-865`），所以**没有开启保存时自动格式化**，需要手动按 `<leader>f`。其他语言要自行在 `formatters_by_ft` 中添加格式化器。
+> - conform 配置在 `init.lua:870-897`：`default_format_opts.lsp_format = 'fallback'`，因此配置了外部 formatter 时优先用外部，否则回退到 LSP 格式化。
+> - Lua 使用 stylua（`init.lua:794` 的 `stylua = {}`）；`lua_ls` 的格式化能力在 `init.lua:799` 被禁用，避免重复格式化。
+> - `enabled_filetypes` 目前为空（`init.lua:875-878`），所以**没有开启保存时自动格式化**，需要手动按 `<leader>f`。其他语言要自行在 `formatters_by_ft` 中添加格式化器。
 
 ---
 
@@ -303,28 +303,28 @@ LSP 映射只在 LSP 附加到缓冲区时生效（`LspAttach`）。`gd`/`grr`/`
 
 当前补全由 `blink.cmp` 管理，AI 补全源是 `minuet-ai.nvim`（qoder 的 `deepseek-v4.1-flash-1017`），不再使用 Copilot。旧文档里的 `<M-l>`、`<M-j>`、`<M-]>`、`<M-[>`、`<C-]>` 等 Copilot 快捷在没有配置，已删除。
 
-插入模式自定义键位（`init.lua:960-966`，`preset = 'default'`）：
+插入模式自定义键位（`init.lua:973-979`，`preset = 'default'`）：
 
 | 快捷键 | 模式 | 说明 | 配置位置 |
 |--------|------|------|----------|
-| `<Tab>` | 插入 | 补全菜单可见时接受补全；否则回退（snippet 跳转/原生 Tab） | `init.lua:964` |
-| `<CR>` | 插入 | 补全菜单可见时接受补全；否则回退到原生回车 | `init.lua:965` |
-| `<A-/>` | 插入 | 显示补全菜单 / 显示文档 / 隐藏文档 | `init.lua:966` |
+| `<Tab>` | 插入 | 补全菜单可见时接受补全；否则回退（snippet 跳转/原生 Tab） | `init.lua:977` |
+| `<CR>` | 插入 | 补全菜单可见时接受补全；否则回退到原生回车 | `init.lua:978` |
+| `<A-/>` | 插入 | 显示补全菜单 / 显示文档 / 隐藏文档 | `init.lua:979` |
 
-> `preset = 'default'` 还提供 `<C-Space>`（显示/文档）、`<C-e>`（取消）、`<C-y>`（接受）、`<C-n>/<C-p>/<Up>/<Down>`（选择）、`<C-b>/<C-f>`（滚动文档）、`<C-k>`（签名帮助）等默认键；这些来自 blink.cmp 插件预设（`init.lua:960` 启用），不是本文件逐条写的。
+> `preset = 'default'` 还提供 `<C-Space>`（显示/文档）、`<C-e>`（取消）、`<C-y>`（接受）、`<C-n>/<C-p>/<Up>/<Down>`（选择）、`<C-b>/<C-f>`（滚动文档）、`<C-k>`（签名帮助）等默认键；这些来自 blink.cmp 插件预设（`init.lua:973` 启用），不是本文件逐条写的。
 >
 > `nvim-autopairs`（`lua/kickstart/plugins/autopairs.lua:4-5`）启动时也给插入模式 `<CR>` 注册了全局映射；blink.cmp 会在 `InsertEnter` 时为当前 buffer 设置 buffer-local 的 `<CR>`、`<Tab>` 等映射，buffer-local 优先，所以启用补全的 buffer 里 `<CR>` 优先用于接受补全。
 
-命令行模式（`init.lua:911-937`）：
+命令行模式（`init.lua:924-950`）：
 
 | 快捷键 | 模式 | 说明 | 配置位置 |
 |--------|------|------|----------|
-| `<Tab>` | 命令行 | 选择并接受补全项 | `init.lua:915` |
-| `<Esc>` | 命令行 | 关闭补全菜单；菜单未打开或关闭后退出命令行（发送 `<C-c>`） | `init.lua:917-921` |
-| `<CR>` | 命令行 | 显式声明 `fallback`，保持原生回车行为 | `init.lua:916` |
+| `<Tab>` | 命令行 | 选择并接受补全项 | `init.lua:928` |
+| `<Esc>` | 命令行 | 关闭补全菜单；菜单未打开或关闭后退出命令行（发送 `<C-c>`） | `init.lua:930-934` |
+| `<CR>` | 命令行 | 显式声明 `fallback`，保持原生回车行为 | `init.lua:929` |
 
 - minuet 配置：`lua/custom/plugins/minuet.lua:13-49`（模型 `deepseek-v4.1-flash-1017` 在 `lua/custom/plugins/minuet.lua:31`，`request_timeout = 15` 在 `lua/custom/plugins/minuet.lua:19`，`blink.enable_auto_complete = true` 在 `lua/custom/plugins/minuet.lua:48`）。
-- blink.cmp 中 minuet 源的声明：`init.lua:988-1006`（`default` 源包含 `minuet` 在 `init.lua:989`，provider 定义在 `init.lua:996-1005`）。
+- blink.cmp 中 minuet 源的声明：`init.lua:1001-1019`（`default` 源包含 `minuet` 在 `init.lua:1002`，provider 定义在 `init.lua:1009-1018`）。
 - 如果未来仍想用 Copilot 的 `M-l/M-j/M-]/M-[` 等键，那些映射已经不存在，需要重新引入对应插件并重新配置；当前不要按旧文档使用。
 
 ### CodeCompanion 聊天
@@ -362,25 +362,25 @@ LSP 映射只在 LSP 附加到缓冲区时生效（`LspAttach`）。`gd`/`grr`/`
 
 ### mini.ai
 
-`mini.ai` 在 `init.lua:491-498` 启用，`around_next = 'aa'`、`inside_next = 'ii'`（`init.lua:494-495`）。示例：
+`mini.ai` 在 `init.lua:504-511` 启用，`around_next = 'aa'`、`inside_next = 'ii'`（`init.lua:507-508`）。示例：
 
 | 快捷键 | 模式 | 说明 | 配置位置 |
 |--------|------|------|----------|
-| `aa` / `ii` | 操作符等待/可视 | 下一个“外部”/“内部”文本对象（`vaa`、`yiiq` 等） | `init.lua:491-498` |
-| `va)` / `yiiq` / `ci'` | 可视/操作符等待 | 环绕 `)`、内部引号、内部 `'` 等文本对象示例 | `init.lua:485-498`（示例注释在 `init.lua:487-490`） |
+| `aa` / `ii` | 操作符等待/可视 | 下一个“外部”/“内部”文本对象（`vaa`、`yiiq` 等） | `init.lua:504-511` |
+| `va)` / `yiiq` / `ci'` | 可视/操作符等待 | 环绕 `)`、内部引号、内部 `'` 等文本对象示例 | `init.lua:498-511`（示例注释在 `init.lua:500-503`） |
 
 > mini.ai 还接管了 `a`/`i` 系列文本对象；默认映射细节由插件提供。
 
 ### mini.surround
 
-`mini.surround` 在 `init.lua:505` 启用（示例注释在 `init.lua:500-504`）：
+`mini.surround` 在 `init.lua:518` 启用（示例注释在 `init.lua:513-517`）：
 
 | 快捷键 | 模式 | 说明 | 配置位置 |
 |--------|------|------|----------|
-| `sa` | 可视/普通 | 添加环绕（如 `saiw)`、`sa?` 输入 `/*`/`*/`） | `init.lua:500-505` |
-| `sd` | 普通 | 删除环绕（如 `sd'`） | `init.lua:500-505` |
-| `sr` | 普通 | 替换环绕（如 `sr)'`） | `init.lua:500-505` |
-| `sf` / `sF` / `sh` | 普通 | 查找右侧/左侧/高亮环绕（默认映射） | `init.lua:500-505` |
+| `sa` | 可视/普通 | 添加环绕（如 `saiw)`、`sa?` 输入 `/*`/`*/`） | `init.lua:513-518` |
+| `sd` | 普通 | 删除环绕（如 `sd'`） | `init.lua:513-518` |
+| `sr` | 普通 | 替换环绕（如 `sr)'`） | `init.lua:513-518` |
+| `sf` / `sF` / `sh` | 普通 | 查找右侧/左侧/高亮环绕（默认映射） | `init.lua:513-518` |
 
 ---
 
@@ -464,9 +464,14 @@ Yazi 内部快捷键（配置于 `lua/custom/plugins/yazi.lua:51-64`）：
 | 快捷键 | 模式 | 说明 | 配置位置 |
 |--------|------|------|----------|
 | `<Leader>` | 普通/可视 | EasyMotion 前缀：**单按一次 `<Space>` 后再按 motion 键**（例如 `<Space>w`）；不是 `<Leader><Leader>` | `lua/custom/plugins/easymotion.lua:66` |
-| `<Leader><Leader>` | 普通 | 查找现有缓冲区（Telescope），与 EasyMotion 无关 | `init.lua:596` |
+| `<Leader><Leader>` | 普通 | 查找现有缓冲区（Telescope），与 EasyMotion 无关 | `init.lua:609` |
 | `<Leader>J` | 普通/可视 | 跳到行尾（向下，`easymotion-eol-j`） | `lua/custom/plugins/easymotion.lua:67` |
 | `<Leader>K` | 普通/可视 | 跳到行尾（向上，`easymotion-eol-k`） | `lua/custom/plugins/easymotion.lua:68` |
+
+### WhichKey 按键提示
+
+- 普通模式和操作符等待模式保留自动触发。
+- 可视/选择模式**不随模式切换自动触发**，避免进入可视模式后 which-key 阻塞等待并吞掉第一次 `<C-c>`；按下 `"`、`[`、`]`、`g`、`z`、`<C-w>` 时再按需弹出提示（`init.lua:413-425`）。
 
 ### ReplaceWithRegister
 
@@ -475,8 +480,8 @@ Yazi 内部快捷键（配置于 `lua/custom/plugins/yazi.lua:51-64`）：
 | `<Leader>gr{motion}` | 普通 | 用**系统剪贴板寄存器 `+`** 的内容替换 motion 覆盖的文本（如 `<Leader>gr iw`、`<Leader>gr aw`） | `lua/custom/plugins/replace_with_register.lua:12-16` |
 | `gr{motion}` | 普通 | 插件自身的默认映射，使用默认寄存器（不是 `+`）；与 LSP 冲突的细节见下 | 插件默认（`replace_with_register.lua` 仅改写了 `<Leader>gr`） |
 
-> - LSP 缓冲区里 `grr` 被 buffer-local 映射为“查找引用”（`init.lua:612`）；非 LSP 缓冲区里 `grr` 仍是 ReplaceWithRegister 的整行替换。
-> - 小写 `gri` 已在 `lua/custom/keymaps.lua:290` 删除，所以 `<Leader>gr iw` / `gb` 等 `gr+i`、`gr+a` 文本对象仍可正常用于替换；实现跳转请用 `grI`（`init.lua:618`）。
+> - LSP 缓冲区里 `grr` 被 buffer-local 映射为“查找引用”（`init.lua:625`）；非 LSP 缓冲区里 `grr` 仍是 ReplaceWithRegister 的整行替换。
+> - 小写 `gri` 已在 `lua/custom/keymaps.lua:290` 删除，所以 `<Leader>gr iw` / `gb` 等 `gr+i`、`gr+a` 文本对象仍可正常用于替换；实现跳转请用 `grI`（`init.lua:631`）。
 
 ### Noice 消息管理
 
@@ -519,9 +524,9 @@ Yazi 内部快捷键（配置于 `lua/custom/plugins/yazi.lua:51-64`）：
 2. **`<C-w>` 占用后原生子命令多数失效**：`<C-w>` 在普通模式是关闭窗口（`lua/custom/keymaps.lua:202`），因此原生的 `<C-w>v`、`<C-w>s`、`<C-w>q`、`<C-w>o` 等子命令会被遮蔽；只显式补回了文档用到的 `<C-w>h/j/k/l`（`lua/custom/keymaps.lua:205-208`）。单独按 `<C-w>` 要等 `timeoutlen=1500ms`（`lua/custom/options.lua:25`）才触发 `:close`；Neovim 最后一个窗口下 `:close` 会报 `E444`，不会退出。插入/命令行模式的 `<C-w>` 没有被映射，仍是原生删词。
 3. **`<C-t>` 只在普通模式新建标签页**（`lua/custom/keymaps.lua:199`）；插入/可视/命令行的 `<C-t>` 仍保持原生缩进行为。旧文档写的“普通/插入/命令行”不正确。
 4. **`<C-h>` 与 `<C-w>` 的旧描述已修正**：`<C-w>` 只是 `:close`，不是 `tabclose`：关闭当前窗口；当前标签页只剩这一个窗口时关闭该标签页；仅剩最后一个窗口时报 `E444`，不会退出 Neovim。只有 `<A-w>`/`:SmartTabClose` 会走保存/放弃/取消弹窗并 `q!`/`wq`（`bufferline.lua:13-49`）。
-5. **LSP 的 `gd`/`grr`/`grI` 是 buffer-local**：仅在 `LspAttach` 的缓冲区生效（`init.lua:608`、`init.lua:612`、`init.lua:618`）。其中 `grr` 会覆盖 ReplaceWithRegister 的整行替换；普通模式 `gri`/`gra`/`grt` 被 `lua/custom/keymaps.lua:289-291` 删除，不能使用（可视模式 `gra` 仍是 Neovim 内置）。实现跳转请按大写 `grI`，避免破坏 `<Leader>gr iw` / `<Leader>gr aw`。
+5. **LSP 的 `gd`/`grr`/`grI` 是 buffer-local**：仅在 `LspAttach` 的缓冲区生效（`init.lua:621`、`init.lua:625`、`init.lua:631`）。其中 `grr` 会覆盖 ReplaceWithRegister 的整行替换；普通模式 `gri`/`gra`/`grt` 被 `lua/custom/keymaps.lua:289-291` 删除，不能使用（可视模式 `gra` 仍是 Neovim 内置）。实现跳转请按大写 `grI`，避免破坏 `<Leader>gr iw` / `<Leader>gr aw`。
 6. **`<Leader>gr` 用的是 `+`，不是默认寄存器**：`replace_with_register.lua:12-16` 的 RHS 是 `"+gr`；插件自带的 `gr`/`grr` 才使用默认寄存器。
-7. **EasyMotion 前缀是单个 `<Leader>`（空格）**：`easymotion.lua:66` 映射的是 `<Leader>` 本身；`<Leader><Leader>` 被 Telescope `builtin.buffers` 占用（`init.lua:596`）。输入 `空格` 后接 `w` 等 motion 即可触发 EasyMotion。注意：因为 `<Leader>` 本身也是所有 `<Leader>xx` 映射的前缀，按空格后若接了一个没有对应映射的键，会等待 `timeoutlen=1500ms`（`lua/custom/options.lua:25`）后由 EasyMotion 接管；想彻底消除歧义可把第 66 行换成独占前缀（例如 `<Leader>m`），但要同步改文档。插入模式里的空格不会被当成 Leader。
+7. **EasyMotion 前缀是单个 `<Leader>`（空格）**：`easymotion.lua:66` 映射的是 `<Leader>` 本身；`<Leader><Leader>` 被 Telescope `builtin.buffers` 占用（`init.lua:609`）。输入 `空格` 后接 `w` 等 motion 即可触发 EasyMotion。注意：因为 `<Leader>` 本身也是所有 `<Leader>xx` 映射的前缀，按空格后若接了一个没有对应映射的键，会等待 `timeoutlen=1500ms`（`lua/custom/options.lua:25`）后由 EasyMotion 接管；想彻底消除歧义可把第 66 行换成独占前缀（例如 `<Leader>m`），但要同步改文档。插入模式里的空格不会被当成 Leader。
 8. **Yazi 新标签页是 `o`，不是 `<A-o>`**：`yazi.lua:55-56` 中 `<A-o>` 被注释，`o` 被赋给 `open_file_in_tab`。
 9. **Noice 的 `<C-f>`/`<C-b>` 没有命令行模式**：只映射了 `n`、`i`、`s`（`noice.lua:115-116`），旧文档的“命令行”应删去。
 10. **Copilot 相关键位已过时**：当前是 blink.cmp + minuet-ai；`<M-l>`、`<M-j>`、`<M-]>`、`<M-[>`、`<C-]>` 没有配置。当前补全键见[补全与 AI 辅助](#补全与-ai-辅助)。
@@ -529,8 +534,9 @@ Yazi 内部快捷键（配置于 `lua/custom/plugins/yazi.lua:51-64`）：
 12. **系统剪贴板没有通过 `vim.o.clipboard` 自动同步**：相关选项和 `setup_clipboard()` 都被注释；快捷键显式使用 `+` 寄存器（详见[剪贴板操作](#剪贴板操作)）。
 13. **`<C-Insert>` 可视复制、`<S-Insert>` 插入/命令行粘贴已补齐为全局映射**（`lua/custom/keymaps.lua:34`、`lua/custom/keymaps.lua:42-43`）；旧版只在 Neovide 分支里配 `<S-Insert>`，现在普通终端也生效。
 14. **`<A-...>` 在终端中可能以 `<M-...>` 形式出现**：例如 `<A-S-v>` 在运行时按键表里显示为 `<M-V>`；这是终端按键编码差异，不是两套映射。
-15. **`<C-s>` 在插入模式覆盖了 Neovim 0.13 的 LSP 签名帮助默认键 `i_CTRL-S`**：当前插入模式 `<C-s>` 保存文件（`lua/custom/keymaps.lua:105`），需要 LSP signature help 时可用 blink.cmp 默认的 `<C-k>`（`init.lua:960` 的 `default` preset）或另设键位。
+15. **`<C-s>` 在插入模式覆盖了 Neovim 0.13 的 LSP 签名帮助默认键 `i_CTRL-S`**：当前插入模式 `<C-s>` 保存文件（`lua/custom/keymaps.lua:105`），需要 LSP signature help 时可用 blink.cmp 默认的 `<C-k>`（`init.lua:973` 的 `default` preset）或另设键位。
 16. **`gra` / `grt` 的 code action、type definition 目前没有普通模式替代键**：它们被 `lua/custom/keymaps.lua:289-291` 删除以保留 `gr` 文本对象；如需要可在 LspAttach 中用不冲突的键另行添加，并同步本文件。
+17. **可视模式第一次 `<C-c>` 曾被 which-key 吞掉**：which-key 默认在进入可视模式后立即阻塞等待下一个按键，第一次 `<C-c>` 只关闭提示，复制要按第二次才成功。`init.lua:413-425` 将自动触发限制为普通/操作符等待模式（`mode = 'no'`），可视/选择模式改为按需触发；不要恢复为 `mode = 'nxso'`。
 
 ---
 
@@ -555,9 +561,9 @@ Yazi 内部快捷键（配置于 `lua/custom/plugins/yazi.lua:51-64`）：
 | `BufReadPost` | 打开文件时恢复上次光标位置 | `lua/custom/options.lua:83-86` |
 | `VimLeave` | 退出时清空窗口标题 | `lua/custom/options.lua:68-70` |
 | `FileType` | 新建行时不自动添加注释符号（移除 `formatoptions` 的 `r`、`o`） | `lua/custom/options.lua:97-100` |
-| `LspAttach` | 注册 LSP 跳转/符号/重命名/声明/Inlay Hints 映射 | `init.lua:600-633`、`init.lua:701-763` |
-| `CursorHold`/`CursorHoldI`、`CursorMoved`/`CursorMovedI`、`LspDetach` | LSP 引用高亮与清理 | `init.lua:734-752` |
-| `FileType` | Treesitter 语法高亮、缩进等附加 | `init.lua:1067-1087` |
+| `LspAttach` | 注册 LSP 跳转/符号/重命名/声明/Inlay Hints 映射 | `init.lua:613-646`、`init.lua:714-776` |
+| `CursorHold`/`CursorHoldI`、`CursorMoved`/`CursorMovedI`、`LspDetach` | LSP 引用高亮与清理 | `init.lua:747-765` |
+| `FileType` | Treesitter 语法高亮、缩进等附加 | `init.lua:1080-1100` |
 | `PackChanged` | 插件安装/更新时运行构建（fzf-native、LuaSnip、nvim-treesitter） | `init.lua:299-321` |
 | `UIEnter` | 延迟初始化 Yazi 配置 | `lua/custom/plugins/yazi.lua:47-95` |
 | `User` (`CodeCompanionChatCreated`) | 给聊天 buffer 加 `<C-j>`/`<C-k>` 标题跳转 | `lua/custom/plugins/codecompanion.lua:346-379` |
